@@ -10,19 +10,19 @@ REQUIRED_COLUMNS = [
     "job_title", "company", "location", "posted_at",
     "keyword", "recruiter_name", "recruiter_email", "post_url",
 ]
-EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
 US_RE = re.compile(
-    r"\\b(?:USA|U\\.?S\\.?A\\.?|United States(?: of America)?|"
+    r"\b(?:USA|U\.?S\.?A\.?|United States(?: of America)?|"
     r"Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|"
     r"Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|"
     r"Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|"
     r"Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|"
     r"New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|"
     r"Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|"
-    r"Virginia|Washington|West Virginia|Wisconsin|Wyoming|District of Columbia)\\b",
+    r"Virginia|Washington|West Virginia|Wisconsin|Wyoming|District of Columbia)\b",
     re.IGNORECASE,
 )
-US_CODES = re.compile(r"(?:,\\s*|\\s)(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)(?:\\s+\\d{5})?$", re.IGNORECASE)
+US_CODES = re.compile(r"(?:,\s*|\s)(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)(?:\s+\d{5})?$", re.IGNORECASE)
 
 
 def validate_job_frame(frame: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
