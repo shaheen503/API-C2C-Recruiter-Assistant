@@ -122,6 +122,9 @@ if not df.empty:
     df, data_issues = validate_job_frame(df)
     for issue in data_issues:
         st.warning(issue)
+    if df.empty:
+        st.error("The uploaded job file has no usable records or is missing required columns. Please check the CSV template.")
+        st.stop()
 
     duplicate_jobs, duplicate_count = find_duplicate_rows(df)
     filtered = filter_jobs(
