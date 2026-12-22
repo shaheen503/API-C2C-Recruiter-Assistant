@@ -103,11 +103,11 @@ def render_resume_matcher():
         "Gemini API key (not saved by this app)",
         value=default_key,
         type="password",
-        help="You can set GEMINI_API_KEY in your local environment instead of entering it here."
+        help="You can set GEMINI_API_KEY in your local environment instead of entering it here. The key is not stored by this app."
     )
     model = st.text_input(
         "Gemini model",
-        value=os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+        value=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     )
 
     if st.button("✨ Generate AI Resume Customization Draft", type="primary"):
