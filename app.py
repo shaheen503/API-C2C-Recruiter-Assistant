@@ -42,6 +42,59 @@ if uploaded_file is not None:
     except Exception as e:
         st.error(f"Unable to read CSV: {e}")
 
+
+# Optional live data integration through a provider-authorized REST API.
+from authorized_job_api import fetch_authorized_jobs, KEYWORDS as API_KEYWORDS
+
+with st.expander("🔌 Connect an Authorized Job API", expanded=False):
+    st.caption(
+        "Use only a job-data API that you are authorized to access. "
+        "This connector does not log in to or scrape LinkedIn."
+    )
+    api_endpoint = st.text_input(
+        "HTTPS API endpoint",
+        placeholder="https://api.your-approved-provider.com/jobs",
+        key="authorized_api_endpoint",
+    )
+    api_token = st.text_input(
+        "API bearer token (not saved)", type="password",
+        key="authorized_api_token",
+    )
+    api_hours = st.selectbox(
+        "Posted within", [24, 48, 72], index=0, key="authorized_api_hours"
+    )
+    api_limit = st.slider(
+        "Maximum records", min_value=10, max_value=200,
+        value=100, step=10, key="authorized_api_limit"
+    )
+    if st.button("Fetch jobs from authorized API", type="primary"):
+        if not api_endpoint.strip():
+            st.warning("Enter your approved provider's HTTPS endpoint.")
+        else:
+            try:
+                with st.spinner("Fetching authorized job data..."):
+                    api_df = fetch_authorized_jobs(
+                        api_endpoint.strip(), api_token, API_KEYWORDS,
+                        "United States", api_hours, api_limit,
+                    )
+                st.session_state["authorized_api_jobs"] = api_df
+                st.success(f"Fetched {len(api_df)} eligible job posts.")
+            except Exception as exc:
+                st.error(f"API request failed: {exc}")
+
+if "authorized_api_jobs" in st.session_state:
+    st.info("Authorized API results are available below as a selectable data source.")
+    use_api = st.checkbox("Use authorized API results for dashboard filters", value=True)
+    if use_api:
+        df = st.session_state["authorized_api_jobs"].copy()
+        st.caption(f"Active data source: authorized API ({len(df)} records)")
+        st.download_button(
+            "Download authorized API results",
+            df.to_csv(index=False).encode("utf-8"),
+            "authorized_api_jobs.csv",
+            "text/csv",
+        )
+
 st.sidebar.header("Job Filters")
 
 keywords = [
@@ -284,61 +337,6 @@ st.caption(
 
 
 
-# Optional live data integration through a provider-authorized REST API.
-from authorized_job_api import fetch_authorized_jobs, KEYWORDS as API_KEYWORDS
-
-with st.expander("🔌 Connect an Authorized Job API", expanded=False):
-    st.caption(
-        "Use only a job-data API that you are authorized to access. "
-        "This connector does not log in to or scrape LinkedIn."
-    )
-    api_endpoint = st.text_input(
-        "HTTPS API endpoint",
-        placeholder="https://api.your-approved-provider.com/jobs",
-        key="authorized_api_endpoint",
-    )
-    api_token = st.text_input(
-        "API bearer token (not saved)", type="password",
-        key="authorized_api_token",
-    )
-    api_hours = st.selectbox(
-        "Posted within", [24, 48, 72], index=0, key="authorized_api_hours"
-    )
-    api_limit = st.slider(
-        "Maximum records", min_value=10, max_value=200,
-        value=100, step=10, key="authorized_api_limit"
-    )
-    if st.button("Fetch jobs from authorized API", type="primary"):
-        if not api_endpoint.strip():
-            st.warning("Enter your approved provider's HTTPS endpoint.")
-        else:
-            try:
-                with st.spinner("Fetching authorized job data..."):
-                    api_df = fetch_authorized_jobs(
-                        api_endpoint.strip(),
-                        api_token,
-                        API_KEYWORDS,
-                        "United States",
-                        api_hours,
-                        api_limit,
-                    )
-                if api_df.empty:
-                    st.info("The API returned no US-based jobs within the selected time window.")
-                else:
-                    st.session_state["authorized_api_jobs"] = api_df
-                    st.success(f"Fetched {len(api_df)} eligible job posts.")
-            except Exception as exc:
-                st.error(f"API request failed: {exc}")
-
-    if "authorized_api_jobs" in st.session_state:
-        api_preview = st.session_state["authorized_api_jobs"]
-        st.dataframe(api_preview, use_container_width=True)
-        st.download_button(
-            "Download authorized API results",
-            api_preview.to_csv(index=False).encode("utf-8"),
-            "authorized_api_jobs.csv",
-            "text/csv",
-        )
 
 from resume_ui import render_resume_matcher
 
