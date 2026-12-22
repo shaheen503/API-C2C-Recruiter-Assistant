@@ -12,7 +12,7 @@ COLUMNS = [
     "status", "contact_date", "followup_date", "notes"
 ]
 STATUSES = {"Pending", "Contacted", "Replied", "No Response", "Closed"}
-EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
 
 
 def load_outreach_history() -> pd.DataFrame:
