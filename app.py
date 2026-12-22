@@ -189,13 +189,13 @@ if not df.empty:
 
     if not filtered.empty:
         st.dataframe(
-            filtered.drop(columns=["_duplicate_key"]),
+            filtered.drop(columns=["_duplicate_key"], errors="ignore"),
             use_container_width=True
         )
 
         st.download_button(
             "📥 Download Filtered Jobs CSV",
-            filtered.drop(columns=["_duplicate_key"]).to_csv(index=False).encode("utf-8"),
+            filtered.drop(columns=["_duplicate_key"], errors="ignore").to_csv(index=False).encode("utf-8"),
             "filtered_jobs.csv",
             "text/csv"
         )
