@@ -1,0 +1,6 @@
+job_title,company,location,posted_at,keyword,recruiter_name,recruiter_email,post_url,job_description
+Java Developer C2C,Northstar Tech (Demo),"New York, NY, USA",2026-12-22T12:53:25.735616+00:00,Java Developer C2C,Alex Morgan,alex.morgan@example.com,https://example.com/demo-post-001,Fictional demo posting for Java Developer C2C contract role in New York.
+Bench Sales Recruiter,BluePeak Staffing (Demo),"Dallas, TX, United States",2026-12-22T09:53:25.735616+00:00,Sales,Jordan Lee,jordan.lee@example.com,https://example.com/demo-post-002,Fictional demo Bench Sales opportunity. US-based.
+W2 Full-Time Python Developer,Cedar Labs (Demo),"California, USA",2026-12-22T06:53:25.735616+00:00,W2,Taylor Reed,taylor.reed@example.com,https://example.com/demo-post-003,Fictional W2 full-time role. This row is for filter testing only.
+Java Developer C2C,Old Posting Co (Demo),"New Jersey, USA",2026-12-21T02:53:25.735616+00:00,Java Developer C2C,Casey Park,casey.park@example.com,https://example.com/demo-post-004,Fictional older posting; should be excluded by Last 24 Hours.
+Bench Sales,India Demo Services,"Bengaluru, India",2026-12-22T13:53:25.735616+00:00,Sales,Ravi Kumar,ravi.kumar@example.com,https://example.com/demo-post-005,Fictional India-based posting; should be excluded by US-based filter.

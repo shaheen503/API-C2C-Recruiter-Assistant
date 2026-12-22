@@ -1,6 +1,9 @@
 
-import streamlit as st
+import hashlib
+from pathlib import Path
+
 import pandas as pd
+import streamlit as st
 
 from job_data import (
     filter_jobs,
@@ -9,6 +12,11 @@ from job_data import (
     validate_job_frame,
 )
 
+
+# --------------------------------------------------
+# PAGE CONFIGURATION
+# --------------------------------------------------
+
 st.set_page_config(
     page_title="API C2C Recruiter Assistant",
     page_icon="💼",
@@ -16,14 +24,21 @@ st.set_page_config(
 )
 
 st.title("💼 API C2C Recruiter Assistant")
+
 st.caption(
     "Authorized job data | Keyword and date filters | "
     "Recruiter review | Resume AI | Outreach tracking"
 )
+
 st.info(
     "Sample records are fictional demo data. Use a real authorized CSV "
     "or provider API before treating results as live opportunities."
 )
+
+
+# --------------------------------------------------
+# REQUIRED CSV COLUMNS
+# --------------------------------------------------
 
 required_columns = [
     "job_title",
@@ -36,11 +51,27 @@ required_columns = [
     "post_url",
 ]
 
-# Load default job data
+
+# --------------------------------------------------
+# LOAD DEFAULT DATA
+# --------------------------------------------------
+
+BASE_DIR = Path(__file__).resolve().parent
+
+default_csv = BASE_DIR / "sample_authorized_jobs_demo.csv"
+
+if not default_csv.exists():
+    default_csv = BASE_DIR / "sample_jobs.csv"
+
 try:
-    df = pd.read_csv("sample_jobs.csv")
+    df = pd.read_csv(default_csv)
 except FileNotFoundError:
     df = pd.DataFrame(columns=required_columns)
+
+
+# --------------------------------------------------
+# CSV UPLOAD
+# --------------------------------------------------
 
 st.divider()
 st.subheader("📤 Upload Job Posts CSV")
@@ -48,9 +79,11 @@ st.subheader("📤 Upload Job Posts CSV")
 uploaded_file = st.file_uploader(
     "Upload your job data CSV",
     type=["csv"],
+    key="job_csv_uploader",
 )
 
 if uploaded_file is not None:
+
     try:
         uploaded_df = pd.read_csv(uploaded_file)
 
@@ -61,16 +94,22 @@ if uploaded_file is not None:
 
         if missing:
             st.error(f"Missing columns: {missing}")
+
         else:
             df = uploaded_df.copy()
+
             st.success(
                 f"Uploaded {len(df)} job records successfully!"
             )
 
-    except Exception as e:
-        st.error(f"Unable to read CSV: {e}")
+    except Exception as exc:
+        st.error(f"Unable to read CSV: {exc}")
 
-# Authorized job API integration
+
+# --------------------------------------------------
+# AUTHORIZED JOB API
+# --------------------------------------------------
+
 from authorized_job_api import (
     fetch_authorized_jobs,
     KEYWORDS as API_KEYWORDS,
@@ -80,6 +119,7 @@ with st.expander(
     "🔌 Connect an Authorized Job API",
     expanded=False,
 ):
+
     st.caption(
         "Use only a job-data API that you are authorized to access. "
         "This connector does not log in to or scrape LinkedIn."
@@ -88,7 +128,7 @@ with st.expander(
     api_endpoint = st.text_input(
         "HTTPS API endpoint from your provider documentation",
         placeholder="Paste your real approved provider endpoint here",
-        help="The placeholder is not a working API. Do not enter a guessed URL.",
+        help="Do not enter a guessed or placeholder URL.",
         key="authorized_api_endpoint",
     )
 
@@ -118,22 +158,28 @@ with st.expander(
         "Fetch jobs from authorized API",
         type="primary",
     ):
+
         if not api_endpoint.strip():
+
             st.warning(
                 "Enter your approved provider's HTTPS endpoint."
             )
 
         elif "your-approved-provider.com" in api_endpoint:
+
             st.warning(
                 "Replace the example placeholder with the real "
                 "endpoint supplied by your authorized provider."
             )
 
         else:
+
             try:
+
                 with st.spinner(
                     "Fetching authorized job data..."
                 ):
+
                     api_df = fetch_authorized_jobs(
                         api_endpoint.strip(),
                         api_token,
@@ -150,9 +196,18 @@ with st.expander(
                 )
 
             except Exception as exc:
-                st.error(f"API request failed: {exc}")
+
+                st.error(
+                    f"API request failed: {exc}"
+                )
+
+
+# --------------------------------------------------
+# API DATA SOURCE SELECTION
+# --------------------------------------------------
 
 if "authorized_api_jobs" in st.session_state:
+
     st.info(
         "Authorized API results are available below "
         "as a selectable data source."
@@ -161,9 +216,11 @@ if "authorized_api_jobs" in st.session_state:
     use_api = st.checkbox(
         "Use authorized API results for dashboard filters",
         value=True,
+        key="use_authorized_api_results",
     )
 
     if use_api:
+
         df = st.session_state["authorized_api_jobs"].copy()
 
         st.caption(
@@ -177,7 +234,11 @@ if "authorized_api_jobs" in st.session_state:
             "text/csv",
         )
 
-# Sidebar filters
+
+# --------------------------------------------------
+# SIDEBAR JOB FILTERS
+# --------------------------------------------------
+
 st.sidebar.header("Job Filters")
 
 keywords = [
@@ -205,7 +266,11 @@ last_24 = st.sidebar.checkbox(
     value=True,
 )
 
-# Main dashboard
+
+# --------------------------------------------------
+# MAIN DASHBOARD
+# --------------------------------------------------
+
 if not df.empty:
 
     df, data_issues = validate_job_frame(df)
@@ -214,14 +279,18 @@ if not df.empty:
         st.warning(issue)
 
     if df.empty:
+
         st.error(
             "The uploaded job file has no usable records or is "
             "missing required columns. Please check the CSV template."
         )
+
         st.stop()
 
+    # Duplicate detection
     duplicate_jobs, duplicate_count = find_duplicate_rows(df)
 
+    # Apply filters
     filtered = filter_jobs(
         df,
         keywords=selected,
@@ -229,10 +298,14 @@ if not df.empty:
         last_24_hours=last_24,
     )
 
-    # Dashboard metrics
+    # --------------------------------------------------
+    # DASHBOARD METRICS
+    # --------------------------------------------------
+
     c1, c2, c3, c4 = st.columns(4)
 
     c1.metric("Total Job Posts", len(df))
+
     c2.metric("Matching Jobs", len(filtered))
 
     valid_contacts = validate_email_addresses(
@@ -244,17 +317,18 @@ if not df.empty:
         int(valid_contacts.sum()),
     )
 
-    c4.metric(
-        "Duplicate Posts",
-        duplicate_count,
-    )
+    c4.metric("Duplicate Posts", duplicate_count)
 
-    # Analytics
+    # --------------------------------------------------
+    # JOB ANALYTICS
+    # --------------------------------------------------
+
     st.subheader("📊 Job Analytics")
 
     chart_col1, chart_col2 = st.columns(2)
 
     with chart_col1:
+
         st.caption("Keyword-wise Job Distribution")
 
         keyword_counts = (
@@ -262,24 +336,25 @@ if not df.empty:
             .fillna("Unknown")
             .astype(str)
             .value_counts()
+            .sort_values(ascending=False)
         )
 
         if not keyword_counts.empty:
-            keyword_chart = (
-                keyword_counts
-                .rename_axis("Keyword")
-                .reset_index(name="Job Posts")
-                .set_index("Keyword")
-            )
+
+            keyword_chart = pd.DataFrame({
+                "Job Posts": keyword_counts
+            })
 
             st.bar_chart(
                 keyword_chart,
                 y="Job Posts",
             )
+
         else:
             st.info("No keyword data available.")
 
     with chart_col2:
+
         st.caption("Company-wise Job Distribution")
 
         company_counts = (
@@ -288,24 +363,27 @@ if not df.empty:
             .astype(str)
             .value_counts()
             .head(10)
+            .sort_values(ascending=False)
         )
 
         if not company_counts.empty:
-            company_chart = (
-                company_counts
-                .rename_axis("Company")
-                .reset_index(name="Job Posts")
-                .set_index("Company")
-            )
+
+            company_chart = pd.DataFrame({
+                "Job Posts": company_counts
+            })
 
             st.bar_chart(
                 company_chart,
                 y="Job Posts",
             )
+
         else:
             st.info("No company data available.")
 
-    # Analytics report
+    # --------------------------------------------------
+    # ANALYTICS REPORT
+    # --------------------------------------------------
+
     from analytics_report import build_analytics_html
 
     st.download_button(
@@ -315,7 +393,10 @@ if not df.empty:
         "text/html",
     )
 
-    # Filtered jobs
+    # --------------------------------------------------
+    # FILTERED JOB POSTS
+    # --------------------------------------------------
+
     st.subheader("📋 Filtered Job Posts")
 
     if not filtered.empty:
@@ -337,7 +418,10 @@ if not df.empty:
             "text/csv",
         )
 
-        # Recruiter contacts
+        # --------------------------------------------------
+        # RECRUITER CONTACT EXPORT
+        # --------------------------------------------------
+
         st.subheader("📇 Recruiter Contacts Export")
 
         st.caption(
@@ -366,13 +450,8 @@ if not df.empty:
             contacts["recruiter_email"]
         )
 
-        valid_count = int(
-            contacts["email_valid"].sum()
-        )
-
-        invalid_count = int(
-            (~contacts["email_valid"]).sum()
-        )
+        valid_count = int(contacts["email_valid"].sum())
+        invalid_count = int((~contacts["email_valid"]).sum())
 
         st.subheader("📧 Email Validation")
 
@@ -389,6 +468,7 @@ if not df.empty:
         )
 
         if invalid_count > 0:
+
             st.warning(
                 "Some recruiter email addresses have an invalid format."
             )
@@ -406,6 +486,7 @@ if not df.empty:
             )
 
         else:
+
             st.success(
                 "All listed email addresses pass basic syntax validation. "
                 "Ownership and deliverability are not verified."
@@ -437,11 +518,15 @@ if not df.empty:
     else:
         st.info("No matching jobs found.")
 
-    # Duplicate detection
+    # --------------------------------------------------
+    # DUPLICATE JOB POSTS
+    # --------------------------------------------------
+
     st.divider()
     st.subheader("🔍 Duplicate Job Posts")
 
     if duplicate_count > 0:
+
         st.warning(
             f"Found {duplicate_count} duplicate job records."
         )
@@ -454,20 +539,41 @@ if not df.empty:
     else:
         st.success("No duplicate job posts found!")
 
-    # Recruiter email draft
+    # --------------------------------------------------
+    # RECRUITER EMAIL DRAFT
+    # --------------------------------------------------
+
     st.divider()
     st.subheader("✉️ Recruiter Email Draft")
 
     if not filtered.empty:
 
+        # Dynamic dropdown identity prevents old selections
+        # from carrying over between different datasets.
+        selection_data = filtered[
+            [
+                "job_title",
+                "company",
+                "recruiter_name",
+                "recruiter_email",
+                "post_url",
+            ]
+        ].fillna("").astype(str).to_csv(index=True)
+
+        selection_signature = hashlib.sha256(
+            selection_data.encode("utf-8")
+        ).hexdigest()[:12]
+
+        email_options = filtered.index.tolist()
+
         selected_index = st.selectbox(
             "Choose a job",
-            filtered.index,
+            email_options,
             format_func=lambda i: (
                 f"{filtered.loc[i, 'job_title']} - "
                 f"{filtered.loc[i, 'company']}"
             ),
-            key="selected_email_job",
+            key=f"selected_email_job_{selection_signature}",
         )
 
         job = filtered.loc[selected_index]
@@ -488,6 +594,20 @@ if not df.empty:
             else ""
         )
 
+        # Unique email draft identity.
+        draft_identity = "|".join([
+            str(selected_index),
+            job_title,
+            company_name,
+            recruiter_name,
+            recruiter_email,
+            str(job.get("post_url", "")),
+        ])
+
+        draft_key = hashlib.sha256(
+            draft_identity.encode("utf-8")
+        ).hexdigest()[:16]
+
         subject = f"Inquiry regarding {job_title}"
 
         message = f"""Hi {recruiter_name},
@@ -503,9 +623,10 @@ Your Name
 
         from gmail_sender import send_single_email
 
-        # Different widget keys for each selected job.
-        # This prevents the previous job's draft from being reused.
-        draft_key = str(selected_index)
+        st.caption(
+            f"Selected recruiter: {recruiter_name} | "
+            f"Company: {company_name}"
+        )
 
         recipient = st.text_input(
             "Recruiter Email",
@@ -538,17 +659,21 @@ Your Name
         ):
 
             if approval.strip() != "SEND":
+
                 st.warning(
                     "Type SEND exactly after reviewing the recipient and message."
                 )
 
             elif not recipient.strip():
+
                 st.warning(
                     "Please enter a recruiter email address."
                 )
 
             else:
+
                 try:
+
                     message_id = send_single_email(
                         recipient.strip(),
                         email_subject,
@@ -565,6 +690,7 @@ Your Name
                         )
 
                 except Exception as exc:
+
                     st.error(
                         f"Email was not sent: {exc}"
                     )
@@ -576,16 +702,22 @@ Your Name
         )
 
     else:
+
         st.info(
             "No matching jobs available for an email draft."
         )
 
 else:
+
     st.warning(
         "No job data found. Upload a valid CSV or add sample_jobs.csv."
     )
 
-# Application notice
+
+# --------------------------------------------------
+# APPLICATION NOTICE
+# --------------------------------------------------
+
 st.divider()
 
 st.caption(
@@ -594,12 +726,20 @@ st.caption(
     "requires explicit one-at-a-time approval and operator Gmail credentials."
 )
 
-# Resume matching and AI customization
+
+# --------------------------------------------------
+# RESUME MATCHING AND AI CUSTOMIZATION
+# --------------------------------------------------
+
 from resume_ui import render_resume_matcher
 
 render_resume_matcher()
 
-# Recruiter outreach management
+
+# --------------------------------------------------
+# RECRUITER OUTREACH MANAGEMENT
+# --------------------------------------------------
+
 from outreach_ui import render_outreach_manager
 
 render_outreach_manager()
