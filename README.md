@@ -1,96 +1,93 @@
-﻿# API C2C Recruiter Assistant
+# API C2C Recruiter Assistant
 
-## Project Overview
-API C2C Recruiter Assistant is a Python-based dashboard designed to organize, filter, analyze, and manage job-post data. It also provides resume customization suggestions and recruiter outreach tracking.
-
-## Technologies Used
-- Python
-- Streamlit
-- Pandas
-- Scikit-learn
-- PyPDF
+A Python and Streamlit demonstration app for organizing authorized job-post data, filtering opportunities, reviewing recruiter contact details, tailoring resume wording, and tracking outreach.
 
 ## Features
 
-1. CSV Upload for job-post data.
-2. Keyword Filtering: Java Developer C2C, Bench, Sales, W2, Full-Time, and Hotlist.
-3. US-based Job Filtering.
-4. Last 24 Hours Job Filtering.
-5. Duplicate Job Detection.
-6. Job Analytics and Charts.
-7. Recruiter Contact Export.
-8. Recruiter Email Format Validation.
-9. Recruiter Email Draft Generation for manual review.
-10. Resume Matching using TF-IDF text similarity.
-11. Resume Skill Extraction and Job Skill Comparison.
-12. Resume Customization Suggestions and Downloadable Notes.
-13. Recruiter Outreach Tracking.
-14. Follow-up Date Reminders and Contact Status Management.
-15. CSV Export.\n16. Optional authorized REST job API connector with a bearer-token field, date/location filtering, normalization, and CSV export.\n17. Downloadable dark-themed HTML analytics report.\n18. One-recipient Gmail sending after explicit SEND confirmation, with duplicate-recipient history.\n19. Gemini-powered resume customization draft with TXT and DOCX exports.
+1. Upload job-post data from CSV.
+2. Filter six target keywords across job title, keyword, and job description fields.
+3. Filter US locations, including state names and common state abbreviations.
+4. Filter posts from the most recent 24, 48, or 72 hours through the authorized API connector; the dashboard's Last 24 Hours filter uses a rolling 24-hour window.
+5. Validate required CSV fields and report invalid or missing posting dates.
+6. Detect duplicate posts by URL, with a title/company/location fallback.
+7. View keyword and company analytics and download filtered CSV and HTML reports.
+8. Review recruiter email syntax and export unique contact records.
+9. Prepare a recruiter email draft; optional Gmail sending requires operator credentials and one explicit SEND approval per message.
+10. Compare a resume PDF with a job description using TF-IDF similarity and skill matching.
+11. Generate evidence-grounded Gemini resume customization suggestions and download TXT/DOCX review drafts.
+12. Track recruiter outreach, prevent duplicate contact records, and show overdue or due-today follow-ups.
+13. Run automated unit tests through GitHub Actions.
 
-## Required CSV Columns
+## Technology
 
-- job_title
-- company
-- location
-- posted_at
-- keyword
-- recruiter_name
-- recruiter_email
-- post_url
+- Python
+- Streamlit
+- Pandas
+- scikit-learn
+- pypdf
+- Requests
+- python-docx
+- GitHub Actions
 
-## Installation
+## Setup
 
-1. Clone or download the project.
-2. Open the project directory in PowerShell.
-3. Create a virtual environment:
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m streamlit run app.py --server.port 8502
+```
 
-   `python -m venv .venv`
+Open http://localhost:8502.
 
-4. Activate the virtual environment:
+## CSV format
 
-   `.\.venv\Scripts\Activate.ps1`
+The CSV must include these columns:
 
-5. Install dependencies:
+```text
+job_title,company,location,posted_at,keyword,recruiter_name,recruiter_email,post_url
+```
 
-   `python -m pip install -r requirements.txt`
+An optional `job_description` column improves keyword matching. Use ISO 8601 timestamps with timezone offsets where possible, for example `2026-12-22T11:00:00Z`.
 
-## Run Application
+## Authorized job API
 
-Run:
+Expand **Connect an Authorized Job API** and use only the HTTPS endpoint and bearer token supplied in the documentation of a provider you are authorized to use. The connector expects a JSON list or an object containing a list under `jobs`, `results`, `data`, `posts`, or `items`.
 
-`python -m streamlit run app.py --server.port 8502`
+The provider response should include job title, company, location, posting timestamp, post URL, and optionally recruiter name/email and description. Provider-specific response mapping may be needed.
 
-Open:
+The example placeholder URL in the app is not a real API. Do not guess an endpoint or share API tokens.
 
-`http://localhost:8502`
+## Gemini resume customization
 
-## Project Workflow
+Set `GEMINI_API_KEY` in your local environment or enter the key in the password field in the app. The key is not stored by this app. Resume text and the job description are sent to Google's Gemini API only after the user clicks the generation button. Keep the model name aligned with a model available to your Google AI Studio project.
 
-1. Upload authorized job-post data using CSV, or expand **Connect an Authorized Job API** and configure an approved HTTPS provider endpoint.
-2. Apply job keywords and location/date filters.
-3. Review matching posts and analytics.
-4. Check duplicate records and recruiter email formats.
-5. Export recruiter contacts and filtered job data.
-6. Prepare recruiter email drafts for manual review.
-7. Upload a resume PDF and enter a job description.
-8. Review resume similarity, matched skills, and missing skills.
-9. Optionally generate a Gemini-powered review draft and download TXT or DOCX notes.\n10. Review every AI suggestion and transfer only accurate statements to the original resume.\n11. Add recruiter contacts and manage outreach status and follow-up dates.
-10. Add recruiter contacts and manage outreach status and follow-up dates.
+AI output is a review draft, not a finished replacement resume. Verify all dates, tools, projects, and claims before using them.
 
-## Important Limitations
+## Optional Gmail sending
 
-This is a CSV-based demonstration application using fictional sample data or data supplied by an authorized source.
+The one-recipient email sender reads `SMTP_EMAIL` and `SMTP_APP_PASSWORD` from local environment variables. Use a Gmail App Password, not your normal account password. Review the recipient, subject, and body, then type `SEND` to approve one message. A local CSV history blocks repeat recipients.
 
-- It does not automatically log in to LinkedIn.
-- It does not scrape LinkedIn posts or extract recruiter details through a live LinkedIn API. The optional REST connector works only with a provider-authorized HTTPS endpoint and the provider's documented JSON response format.
-- It does not send bulk emails or send without operator confirmation. The optional Gmail sender sends one reviewed message per explicit SEND action and blocks repeat recipients using a local CSV history.
-- Resume similarity is a TF-IDF text similarity measure, not an ATS score or hiring probability.
-- Resume suggestions are rule-based and must be reviewed for accuracy.
-- Real LinkedIn integration requires approved API access and an authorized data source.
+Do not commit credentials or send unsolicited/bulk messages. Email format validation does not verify ownership or deliverability.
 
-Email drafts and resume suggestions must be reviewed before use.
+## Run tests
 
-## Project Status
+```powershell
+python -m compileall -q .
+python -m unittest discover -s tests -v
+```
 
-Working demonstration application with job filtering, analytics, duplicate detection, recruiter contact management, email validation, resume matching, customization suggestions, and outreach tracking.
+## Important limitations
+
+- This project does not automatically log in to LinkedIn, scrape LinkedIn posts, reuse browser cookies, or bypass access controls.
+- Live job data requires a real provider-authorized API or a CSV file supplied by an authorized source.
+- Recruiter contacts are taken from the supplied data; the app does not independently verify a person's identity or email ownership.
+- The sample CSV contains fictional demonstration records and must not be used for real outreach.
+- Gmail delivery is optional and requires local operator configuration and explicit one-message approval.
+- TF-IDF similarity is a text similarity measure, not an ATS score or hiring probability.
+- Gemini suggestions must be checked against the candidate's actual experience.
+- The app stores outreach history locally in CSV files; it is not a multi-user production database.
+
+## Project status
+
+Working demonstration with local CSV workflows, filtering, analytics, resume customization, outreach tracking, and optional authorized integrations. A real provider API, live email delivery, and final assessment video/Drive submission must be configured and tested separately.
