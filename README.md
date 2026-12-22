@@ -26,7 +26,7 @@ API C2C Recruiter Assistant is a Python-based dashboard designed to organize, fi
 12. Resume Customization Suggestions and Downloadable Notes.
 13. Recruiter Outreach Tracking.
 14. Follow-up Date Reminders and Contact Status Management.
-15. CSV Export.\n16. Optional authorized REST job API connector with a bearer-token field, date/location filtering, normalization, and CSV export.\n17. Downloadable dark-themed HTML analytics report.\n18. One-recipient Gmail sending after explicit SEND confirmation, with duplicate-recipient history.\n16. Optional authorized REST job API connector with a bearer-token field, date/location filtering, normalization, and CSV export.
+15. CSV Export.\n16. Optional authorized REST job API connector with a bearer-token field, date/location filtering, normalization, and CSV export.\n17. Downloadable dark-themed HTML analytics report.\n18. One-recipient Gmail sending after explicit SEND confirmation, with duplicate-recipient history.\n19. Gemini-powered resume customization draft with TXT and DOCX exports.
 
 ## Required CSV Columns
 
@@ -75,7 +75,7 @@ Open:
 6. Prepare recruiter email drafts for manual review.
 7. Upload a resume PDF and enter a job description.
 8. Review resume similarity, matched skills, and missing skills.
-9. Download resume customization notes.
+9. Optionally generate a Gemini-powered review draft and download TXT or DOCX notes.\n10. Review every AI suggestion and transfer only accurate statements to the original resume.\n11. Add recruiter contacts and manage outreach status and follow-up dates.
 10. Add recruiter contacts and manage outreach status and follow-up dates.
 
 ## Important Limitations
