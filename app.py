@@ -197,6 +197,15 @@ if not df.empty:
         else:
             st.info("No company data available.")
 
+    from analytics_report import build_analytics_html
+
+    st.download_button(
+        "📊 Download Dark HTML Analytics Report",
+        build_analytics_html(filtered.drop(columns=["_duplicate_key"])),
+        "analytics_report.html",
+        "text/html",
+    )
+
     st.subheader("📋 Filtered Job Posts")
 
     if not filtered.empty:
