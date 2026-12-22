@@ -1,0 +1,5 @@
+﻿job_title,company,location,posted_at,keyword,recruiter_name,recruiter_email,post_url
+Java Developer C2C,ABC Technologies,Texas USA,2026-12-22T09:00:00Z,Java Developer C2C,John Smith,john@example.com,https://example.com/job1
+Python Developer,XYZ Solutions,California USA,2026-12-22T08:00:00Z,W2,David Lee,david@example.com,https://example.com/job2
+Sales Recruiter,Demo Corp,New York USA,2026-12-22T07:00:00Z,Sales,Mary Jones,mary@example.com,https://example.com/job3
+Java Developer,Sample IT,India,2026-12-20T09:00:00Z,Java Developer C2C,Ravi Kumar,ravi@example.com,https://example.com/job4

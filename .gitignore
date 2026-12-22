@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+app_backup*.py
+duplicate_test.csv
+invalid_email_test.csv
+ZIP_Test/
+ZIP_Final_Test/
