@@ -26,7 +26,7 @@ API C2C Recruiter Assistant is a Python-based dashboard designed to organize, fi
 12. Resume Customization Suggestions and Downloadable Notes.
 13. Recruiter Outreach Tracking.
 14. Follow-up Date Reminders and Contact Status Management.
-15. CSV Export.\n16. Optional authorized REST job API connector with a bearer-token field, date/location filtering, normalization, and CSV export.\n17. Downloadable dark-themed HTML analytics report.\n16. Optional authorized REST job API connector with a bearer-token field, date/location filtering, normalization, and CSV export.
+15. CSV Export.\n16. Optional authorized REST job API connector with a bearer-token field, date/location filtering, normalization, and CSV export.\n17. Downloadable dark-themed HTML analytics report.\n18. One-recipient Gmail sending after explicit SEND confirmation, with duplicate-recipient history.\n16. Optional authorized REST job API connector with a bearer-token field, date/location filtering, normalization, and CSV export.
 
 ## Required CSV Columns
 
@@ -84,7 +84,7 @@ This is a CSV-based demonstration application using fictional sample data or dat
 
 - It does not automatically log in to LinkedIn.
 - It does not scrape LinkedIn posts or extract recruiter details through a live LinkedIn API. The optional REST connector works only with a provider-authorized HTTPS endpoint and the provider's documented JSON response format.
-- It does not automatically send emails.
+- It does not send bulk emails or send without operator confirmation. The optional Gmail sender sends one reviewed message per explicit SEND action and blocks repeat recipients using a local CSV history.
 - Resume similarity is a TF-IDF text similarity measure, not an ATS score or hiring probability.
 - Resume suggestions are rule-based and must be reviewed for accuracy.
 - Real LinkedIn integration requires approved API access and an authorized data source.
