@@ -1,25 +1,32 @@
-# API C2C Recruiter Assistant
+﻿# API C2C Recruiter Assistant
 
 ## Project Overview
-API C2C Recruiter Assistant is a Python-based dashboard designed to organize, filter, analyze, and manage job-post data. It helps users identify relevant job opportunities, review recruiter contact information, validate email formats, and prepare recruiter email drafts.
+API C2C Recruiter Assistant is a Python-based dashboard designed to organize, filter, analyze, and manage job-post data. It also provides resume customization suggestions and recruiter outreach tracking.
 
 ## Technologies Used
 - Python
 - Streamlit
 - Pandas
+- Scikit-learn
+- PyPDF
 
 ## Features
 
-1. **CSV Upload** – Upload job-post data using a CSV file.
-2. **Keyword Filtering** – Filter posts by Java Developer C2C, Bench, Sales, W2, Full-Time, and Hotlist.
-3. **US Job Filtering** – Focus on job posts located in the United States.
-4. **Last 24 Hours Filter** – Identify recently posted opportunities.
-5. **Duplicate Detection** – Detect duplicate job posts using post URLs or job details.
-6. **Job Analytics** – Visualize keyword-wise and company-wise job distribution.
-7. **Recruiter Contacts Export** – Export unique recruiter contact details to CSV.
-8. **Email Validation** – Check recruiter email address formats and identify invalid entries.
-9. **Email Draft Generation** – Prepare recruiter-specific email drafts for manual review.
-10. **CSV Download** – Download filtered job-post data.
+1. CSV Upload for job-post data.
+2. Keyword Filtering: Java Developer C2C, Bench, Sales, W2, Full-Time, and Hotlist.
+3. US-based Job Filtering.
+4. Last 24 Hours Job Filtering.
+5. Duplicate Job Detection.
+6. Job Analytics and Charts.
+7. Recruiter Contact Export.
+8. Recruiter Email Format Validation.
+9. Recruiter Email Draft Generation for manual review.
+10. Resume Matching using TF-IDF text similarity.
+11. Resume Skill Extraction and Job Skill Comparison.
+12. Resume Customization Suggestions and Downloadable Notes.
+13. Recruiter Outreach Tracking.
+14. Follow-up Date Reminders and Contact Status Management.
+15. CSV Export.
 
 ## Required CSV Columns
 
@@ -50,23 +57,26 @@ API C2C Recruiter Assistant is a Python-based dashboard designed to organize, fi
 
 ## Run Application
 
-Run the following command:
+Run:
 
-`python -m streamlit run app.py`
+`python -m streamlit run app.py --server.port 8502`
 
-Open the following URL in your browser:
+Open:
 
-`http://localhost:8501`
+`http://localhost:8502`
 
 ## Project Workflow
 
-1. Upload a CSV file containing job-post information.
-2. Select the required keywords and filters.
-3. Review matching job posts and analytics.
-4. Check duplicate records.
-5. Review and validate recruiter email addresses.
-6. Export recruiter contacts or filtered job data.
-7. Prepare email drafts for manual review.
+1. Upload authorized job-post data using CSV.
+2. Apply job keywords and location/date filters.
+3. Review matching posts and analytics.
+4. Check duplicate records and recruiter email formats.
+5. Export recruiter contacts and filtered job data.
+6. Prepare recruiter email drafts for manual review.
+7. Upload a resume PDF and enter a job description.
+8. Review resume similarity, matched skills, and missing skills.
+9. Download resume customization notes.
+10. Add recruiter contacts and manage outreach status and follow-up dates.
 
 ## Important Limitations
 
@@ -75,10 +85,12 @@ This is a CSV-based demonstration application using fictional sample data or dat
 - It does not automatically log in to LinkedIn.
 - It does not scrape LinkedIn posts or extract recruiter details through a live LinkedIn API.
 - It does not automatically send emails.
+- Resume similarity is a TF-IDF text similarity measure, not an ATS score or hiring probability.
+- Resume suggestions are rule-based and must be reviewed for accuracy.
 - Real LinkedIn integration requires approved API access and an authorized data source.
 
-Email drafts are provided for manual review and sending.
+Email drafts and resume suggestions must be reviewed before use.
 
 ## Project Status
 
-Working CSV-based demonstration application with job filtering, analytics, duplicate detection, recruiter contact export, email validation, and email draft preparation.
+Working demonstration application with job filtering, analytics, duplicate detection, recruiter contact management, email validation, resume matching, customization suggestions, and outreach tracking.

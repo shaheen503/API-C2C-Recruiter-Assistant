@@ -282,3 +282,11 @@ st.caption(
 
 
 
+
+from resume_ui import render_resume_matcher
+
+render_resume_matcher()
+
+from outreach_ui import render_outreach_manager
+
+render_outreach_manager()
