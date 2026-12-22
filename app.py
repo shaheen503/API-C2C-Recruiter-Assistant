@@ -179,7 +179,8 @@ if not df.empty:
             .value_counts()
         )
         if not keyword_counts.empty:
-            st.bar_chart(keyword_counts)
+            keyword_chart = keyword_counts.rename_axis("Keyword").reset_index(name="Job Posts").set_index("Keyword")
+            st.bar_chart(keyword_chart, y="Job Posts")
         else:
             st.info("No keyword data available.")
 
@@ -193,7 +194,8 @@ if not df.empty:
             .head(10)
         )
         if not company_counts.empty:
-            st.bar_chart(company_counts)
+            company_chart = company_counts.rename_axis("Company").reset_index(name="Job Posts").set_index("Company")
+            st.bar_chart(company_chart, y="Job Posts")
         else:
             st.info("No company data available.")
 
