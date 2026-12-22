@@ -12,6 +12,7 @@ from typing import Any
 
 import pandas as pd
 import requests
+from job_data import is_us_location
 
 REQUIRED_COLUMNS = [
     "job_title", "company", "location", "posted_at", "keyword",
@@ -142,16 +143,7 @@ def fetch_authorized_jobs(
     )
     cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
     frame = frame[frame["posted_at"].notna() & (frame["posted_at"] >= cutoff)]
-    frame = frame[
-        frame["location"].fillna("").astype(str).str.contains(
-            US_TERMS, na=False
-        )
-    ]
-    frame = frame[
-        ~frame["location"].fillna("").astype(str).str.contains(
-            NON_US_TERMS, na=False
-        )
-    ]
+    frame = frame[frame["location"].map(is_us_location)]
     frame["recruiter_email"] = frame["recruiter_email"].fillna("").astype(str)
     frame = frame.drop_duplicates(
         subset=["post_url"] if frame["post_url"].fillna("").ne("").any()
