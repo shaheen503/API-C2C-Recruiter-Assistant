@@ -60,9 +60,12 @@ def render_outreach_manager():
                     "notes": notes.strip()
                 }
 
-                add_outreach_record(record)
-                st.success("Recruiter contact saved successfully!")
-                st.rerun()
+                try:
+                    add_outreach_record(record)
+                    st.success("Recruiter contact saved successfully!")
+                    st.rerun()
+                except ValueError as error:
+                    st.warning(str(error))
 
     st.divider()
     st.subheader("Outreach History")
@@ -91,7 +94,7 @@ def render_outreach_manager():
     today = pd.Timestamp(date.today())
 
     overdue = data[
-        (data["followup_date"] < today) &
+        (data["followup_date"] <= today) &
         (data["status"].isin(["Pending", "Contacted"]))
     ]
 
@@ -100,7 +103,12 @@ def render_outreach_manager():
     if overdue.empty:
         st.success("No overdue follow-ups.")
     else:
-        st.warning(f"{len(overdue)} follow-up(s) are overdue.")
+        overdue_count = int((overdue["followup_date"] < today).sum())
+        due_today_count = int((overdue["followup_date"] == today).sum())
+        st.warning(
+            f"{overdue_count} overdue and {due_today_count} due today "
+            f"({len(overdue)} open follow-up(s))."
+        )
         st.dataframe(overdue, use_container_width=True)
 
     st.subheader("Update Outreach Status")
