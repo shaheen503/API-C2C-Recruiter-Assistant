@@ -317,21 +317,43 @@ Thank you,
 Your Name
 """
 
-        st.text_input(
+        from gmail_sender import send_single_email
+
+        recipient = st.text_input(
             "Recruiter Email",
             value=str(job["recruiter_email"])
-            if pd.notna(job["recruiter_email"]) else ""
+            if pd.notna(job["recruiter_email"]) else "",
+            key="draft_recipient",
         )
-
-        st.text_input("Email Subject", value=subject)
-
-        st.text_area(
-            "Email Message",
-            value=message,
-            height=220
+        email_subject = st.text_input(
+            "Email Subject", value=subject, key="draft_subject"
         )
+        email_body = st.text_area(
+            "Email Message", value=message, height=220,
+            key="draft_message",
+        )
+        approval = st.text_input(
+            'Type SEND to approve this one email',
+            key="email_send_approval",
+        )
+        if st.button("Send this reviewed email", type="primary"):
+            if approval.strip() != "SEND":
+                st.warning('Type SEND exactly after reviewing the recipient and message.')
+            else:
+                try:
+                    message_id = send_single_email(
+                        recipient, email_subject, email_body
+                    )
+                    st.success("Email sent and recorded in email_sent_history.csv.")
+                    if message_id:
+                        st.caption(f"Message ID: {message_id}")
+                except Exception as exc:
+                    st.error(f"Email was not sent: {exc}")
 
-        st.caption("Demo only: Review recipient and message before sending manually.")
+        st.caption(
+            "One recipient per explicit approval. The app blocks duplicate addresses "
+            "in its send history; verify the contact and message before sending."
+        )
 
 else:
     st.warning("No job data found. Upload a valid CSV or add sample_jobs.csv.")
@@ -339,7 +361,7 @@ else:
 st.divider()
 st.caption(
     "Demo application using sample or authorized job-post data. "
-    "No LinkedIn scraping or automatic email sending."
+    "No LinkedIn scraping or bulk email sending. Email delivery requires explicit one-at-a-time approval and operator Gmail credentials."
 )
 
 
