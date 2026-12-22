@@ -26,7 +26,7 @@ API C2C Recruiter Assistant is a Python-based dashboard designed to organize, fi
 12. Resume Customization Suggestions and Downloadable Notes.
 13. Recruiter Outreach Tracking.
 14. Follow-up Date Reminders and Contact Status Management.
-15. CSV Export.\n16. Optional authorized REST job API connector with a bearer-token field, date/location filtering, normalization, and CSV export.
+15. CSV Export.\n16. Optional authorized REST job API connector with a bearer-token field, date/location filtering, normalization, and CSV export.\n17. Downloadable dark-themed HTML analytics report.\n16. Optional authorized REST job API connector with a bearer-token field, date/location filtering, normalization, and CSV export.
 
 ## Required CSV Columns
 
