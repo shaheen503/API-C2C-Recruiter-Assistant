@@ -9,7 +9,8 @@ st.set_page_config(
 )
 
 st.title("💼 API C2C Recruiter Assistant")
-st.caption("Job Search | Keyword Filtering | Recruiter Details | Email Drafts")
+st.caption("Authorized job data | Keyword and date filters | Recruiter review | Resume AI | Outreach tracking")
+st.info("Sample records are fictional demo data. Use a real authorized CSV or provider API before treating results as live opportunities.")
 
 required_columns = [
     "job_title", "company", "location", "posted_at",
@@ -37,7 +38,7 @@ if uploaded_file is not None:
         if missing:
             st.error(f"Missing columns: {missing}")
         else:
-            df = uploaded_df[required_columns].copy()
+            df = uploaded_df.copy()
             st.success(f"Uploaded {len(df)} job records successfully!")
 
     except Exception as e:
@@ -176,7 +177,7 @@ if not df.empty:
 
     st.download_button(
         "📊 Download Dark HTML Analytics Report",
-        build_analytics_html(filtered.drop(columns=["_duplicate_key"])),
+        build_analytics_html(filtered),
         "analytics_report.html",
         "text/html",
     )
@@ -254,7 +255,7 @@ if not df.empty:
     if duplicate_count > 0:
         st.warning(f"Found {duplicate_count} duplicate job records.")
         st.dataframe(
-            duplicate_jobs.drop(columns=["_duplicate_key"]),
+            duplicate_jobs,
             use_container_width=True
         )
     else:
